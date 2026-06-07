@@ -10,7 +10,7 @@ concurrency:
 jobs:
     ci:
         runs-on: ubuntu-latest
-        environment: env
+        environment: aziz
         env:
             IMAGE_NAME: abdelazizhedeia/java:${{github.run_number}}
         steps:

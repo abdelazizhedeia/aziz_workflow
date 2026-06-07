@@ -1,0 +1,31 @@
+name: ci github
+
+on:
+    workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true 
+
+jobs:
+    ci:
+        runs-on: ubuntu-latest
+        environment: env
+        env:
+            IMAGE_NAME: abdelazizhedeia/java:${{github.run_number}}
+        steps:
+            - uses: actions/checkout@v4
+            - name: Setup Java JDK
+              uses: actions/setup-java@v4
+              with:
+                  # The Java version to set up. Takes a whole or semver Java version. See examples of supported syntax in README file
+                  java-version: "11"
+                  distribution: "adopt"
+            - name: "build with maven"
+              run: mvn clean install
+            - name: "docker build"
+              run: docker build -t $IMAGE_NAME .
+            - name: "docker login"
+              run: docker login -u ${{secrets.DOCKERUSERNAME}} -p ${{secrets.DOCKERPASS}}
+            - name: "docker push image"
+              run: docker push $IMAGE_NAME
